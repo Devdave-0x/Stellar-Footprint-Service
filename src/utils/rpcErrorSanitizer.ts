@@ -1,8 +1,22 @@
 import { logger } from "./logger";
 
 /**
- * Maps known Stellar RPC error patterns to safe user-facing messages.
- * Logs the raw error internally for debugging.
+ * Sanitize raw RPC error messages to user-friendly messages.
+ * 
+ * Maps known Stellar RPC error patterns to safe, informative user-facing messages
+ * while logging raw errors internally for debugging. Prevents exposure of internal
+ * implementation details and RPC internals to API consumers.
+ * 
+ * Handles common error patterns:
+ * - Contract not found
+ * - Invalid XDR format
+ * - Insufficient balance
+ * - CPU/memory limits exceeded
+ * - Contract execution failures
+ * - Network timeouts
+ * 
+ * @param {string} raw - Raw RPC error message
+ * @returns {string} User-friendly error message
  */
 export function sanitizeRpcError(raw: string): string {
   logger.debug({ rawError: raw }, "RPC simulation error (raw)");

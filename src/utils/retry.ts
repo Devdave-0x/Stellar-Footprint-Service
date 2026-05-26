@@ -60,9 +60,21 @@ export const RPC_MAX_RETRIES = Number.isFinite(parsedMaxRetries)
   : DEFAULT_MAX_RETRIES;
 
 /**
- * Executes `fn` with exponential backoff retry for transient RPC errors.
- * Delays: 100ms, 200ms, 400ms (doubles each attempt).
- * Never retries simulation or validation errors.
+ * Execute a function with exponential backoff retry for transient RPC errors.
+ * 
+ * Automatically retries on transient network errors (connection reset, timeout, etc.)
+ * but never retries on simulation or validation errors. Implements exponential backoff:
+ * - Attempt 1: immediate
+ * - Attempt 2: 100ms delay
+ * - Attempt 3: 200ms delay
+ * - Attempt 4+: 400ms+ delay
+ * 
+ * @template T
+ * @param {() => Promise<T>} fn - Async function to execute
+ * @param {string} [context="rpc"] - Context label for logging (e.g., "rpc", "fetch")
+ * @param {number} [maxRetries=RPC_MAX_RETRIES] - Maximum retry attempts
+ * @returns {Promise<T>} Result of successful execution
+ * @throws {Error} If all retries exhausted or on non-retryable errors
  */
 export async function withRetry<T>(
   fn: () => Promise<T>,
