@@ -108,6 +108,14 @@ class RedisCache implements CacheService {
 
 let _cache: CacheService | null = null;
 
+/**
+ * Get or initialize the cache service instance.
+ * 
+ * Attempts to connect to Redis if REDIS_URL is set, otherwise falls back to in-memory LRU cache.
+ * Automatically handles connection errors and falls back gracefully.
+ * 
+ * @returns {CacheService} The active cache service (Redis or in-memory LRU)
+ */
 export function getCache(): CacheService {
   if (_cache) return _cache;
 
@@ -169,7 +177,12 @@ export function setCache(instance: CacheService): void {
 
 /**
  * Build a deterministic cache key from arbitrary request data.
- * Uses SHA-256 so key length is always fixed regardless of input size.
+ * 
+ * Serializes and sorts keys to ensure consistent hash generation regardless of input order.
+ * Uses SHA-256 for fixed-length keys suitable for any input size.
+ * 
+ * @param {Record<string, unknown>} data - Object to create cache key from
+ * @returns {string} SHA-256 hex digest as cache key
  */
 export function buildCacheKey(data: Record<string, unknown>): string {
   const canonical = JSON.stringify(
