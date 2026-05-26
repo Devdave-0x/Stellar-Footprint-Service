@@ -59,6 +59,16 @@ function estimateResourceFee(cpuInsns: bigint, memBytes: bigint): bigint {
 
 /**
  * Estimate fees for a Soroban transaction given simulation cost output.
+ * 
+ * Calculates both base inclusion fee and resource fee (CPU + memory + overhead).
+ * Fetches current recommended inclusion fee from network via getRpcServer.
+ * Returns fees in both stroops (smallest unit) and XLM for user convenience.
+ * 
+ * @param {string} cpuInsns - CPU instructions consumed by transaction
+ * @param {string} memBytes - Memory bytes consumed by transaction
+ * @param {Network} [network="testnet"] - Network to fetch fee rates from
+ * @returns {Promise<FeeEstimate>} Estimated fees with baseFee, resourceFee, totalFee, and feeInXLM
+ * @throws {Error} If CPU/memory parameters are invalid or RPC is unreachable
  */
 export async function estimateFee(
   cpuInsns: string,
