@@ -335,7 +335,18 @@ async function _processSimulationResult(
 }
 
 /**
- * Simulate a Soroban transaction and extract its footprint
+ * Simulate a Soroban transaction and extract its footprint.
+ * 
+ * Handles transaction parsing, validation, simulation, and footprint extraction.
+ * Automatically handles fee-bump transactions by unwrapping and recursively simulating.
+ * Caches results when cache is available.
+ * 
+ * @param {string} xdr - Base64-encoded transaction XDR
+ * @param {Network} [network="testnet"] - Network to simulate on ("testnet", "mainnet", "futurenet")
+ * @param {AbortSignal} [signal] - Abort signal for cancellation
+ * @param {number} [ledgerSequence] - Optional ledger sequence override
+ * @returns {Promise<SimulateResult>} Simulation result with footprint data
+ * @throws {Error} If XDR is invalid, network is unreachable, or simulation fails
  */
 export async function simulateTransaction(
   xdr: string,
