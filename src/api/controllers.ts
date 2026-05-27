@@ -1,3 +1,16 @@
+/**
+ * All error paths in this module use next(new AppError(message, statusCode)).
+ * This ensures the central errorHandler middleware formats every error response
+ * consistently as { success: false, error: string }.
+ *
+ * Pattern:
+ *   - Validation errors  → next(new AppError("...", 400))
+ *   - Not found          → next(new AppError("...", 404))
+ *   - Unprocessable      → next(new AppError("...", 422))
+ *   - Unexpected errors  → next(new AppError(message, 500))
+ *
+ * Direct res.status(4xx/5xx).json() calls are NOT used for error responses.
+ */
 import { Network } from "@config/stellar";
 import metrics from "@middleware/metrics";
 import { getCache } from "@services/cache";
